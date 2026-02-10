@@ -1,0 +1,57 @@
+# src/apps/studio/moon.yml
+$schema: 'https://moonrepo.dev/schemas/project.json'
+
+project:
+  name: 'studio'
+  type: 'application'
+  tags: ['app', 'nextjs', 'studio']
+
+tasks:
+  # Installs dependencies
+  install:
+    command: 'bun install'
+    inputs:
+      - 'package.json'
+      - 'bun.lock'
+    options:
+      runInCI: false
+
+  # Runs the application in development mode
+  dev:
+    command: 'bun run dev'
+    options:
+      runInCI: false
+      persistent: true
+
+  # Builds the application for production
+  build:
+    command: 'next build'
+    inputs:
+      - 'app/**/*'
+      - 'public/**/*'
+      - 'next.config.ts'
+      - 'postcss.config.mjs'
+      - 'tailwind.config.ts'
+      - 'tsconfig.json'
+    outputs:
+      - '.next'
+
+  # Starts the application in production mode
+  start:
+    command: 'next start'
+    deps:
+      - '~:build'
+    options:
+      runInCI: false
+      persistent: true
+
+  # Lints the codebase
+  lint:
+    command: 'eslint .'
+    inputs:
+      - 'app/**/*'
+      - 'eslint.config.mjs'
+
+  # Cleans build artifacts
+  clean:
+    command: 'rm -rf .next'
